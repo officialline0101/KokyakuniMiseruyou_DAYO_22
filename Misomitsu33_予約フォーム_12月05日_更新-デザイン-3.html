@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Misomitsu33 予約</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           基本設定・変数
+           ========================================= */
+        :root {
+            /* ブランドカラー：添付画像の雰囲気に合わせた落ち着いたゴールド・ベージュ */
+            --primary-color: #BFA067;
+            --primary-dark: #9E8250;
+            --primary-light: #F6F1E6;
+            
+            /* テキストカラー */
+            --text-main: #333333;
+            --text-sub: #757575;
+            --text-accent: #BFA067;
+            
+            /* 背景・枠線 */
+            --bg-body: #FDFCFB;
+            --bg-card: #FFFFFF;
+            --border-color: #E0E0E0;
+            
+            /* その他 */
+            --radius-s: 8px;
+            --radius-m: 16px;
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 8px 32px rgba(191, 160, 103, 0.15);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ヒーローイメージエリア */
+        .hero-header {
+            width: 100%;
+            height: 280px;
+            position: relative;
+            background-image: url('https://images.unsplash.com/photo-1545205597-3d9d02c29597?q=80&w=2070&auto=format&fit=crop'); /* ヨガ・サロンのイメージ画像 */
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .hero-header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(253,252,251,1));
+        }
+
+        .container {
+            max-width: 800px;
+            margin: -60px auto 40px; /* 画像に重ねる */
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .form-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-m);
+            box-shadow: var(--shadow-card);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        /* =========================================
+           タイポグラフィ
+           ========================================= */
+        h1 {
+            font-family: 'Shippori Mincho', serif;
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 40px;
+            color: var(--text-main);
+            letter-spacing: 0.05em;
+        }
+
+        .label {
+            display: block;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-main);
+            margin-top: 32px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .label::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background-color: var(--primary-color);
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .required-badge {
+            font-size: 11px;
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 16px;
+        }
+
+        /* =========================================
+           フォーム要素
+           ========================================= */
+        input[type="text"],
+        input[type="tel"],
+        textarea {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-s);
+            background-color: #FAFAFA;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(191, 160, 103, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* =========================================
+           ボタンスタイル（グリッドレイアウト）
+           ========================================= */
+        .visit-buttons,
+        .menu-sections,
+        .symptoms,
+        .irradiations {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        /* 来店回数は2つなので均等割り */
+        .visit-buttons {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        button {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-s);
+            padding: 14px 10px;
+            font-size: 14px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            line-height: 1.4;
+            min-height: 56px;
+        }
+
+        button:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* 選択状態 */
+        button.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(191, 160, 103, 0.4);
+        }
+
+        /* カテゴリボタン（大項目）は少し目立たせる */
+        .menu-sections button {
+            font-family: 'Shippori Mincho', serif;
+            font-size: 16px;
+        }
+
+        /* =========================================
+           メニューセクション表示
+           ========================================= */
+        .menu-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .menu-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .highlight-background {
+            margin: 40px 0 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .highlight-text {
+            font-family: 'Shippori Mincho', serif;
+            font-size: 18px;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* =========================================
+           施術詳細・確認エリア
+           ========================================= */
+        #treatment-text {
+            background-color: var(--primary-light);
+            border-radius: var(--radius-s);
+            padding: 20px;
+            margin-top: 15px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #555;
+            border-left: 4px solid var(--primary-color);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: var(--transition);
+        }
+
+        #treatment-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #selected-menus-display {
+            margin-bottom: 20px;
+        }
+
+        .menu-items-wrapper {
+            background: #fff;
+            border: 1px dashed var(--primary-color);
+            padding: 15px;
+            border-radius: var(--radius-s);
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        /* =========================================
+           カレンダー（モダンデザイン）
+           ========================================= */
+        .calendar-container {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-m);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .month-button-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .current-month {
+            font-family: 'Shippori Mincho', serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .month-button, .week-button {
+            min-height: auto; /* ボタンの共通スタイルを上書き */
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #f5f5f5;
+            border: none;
+        }
+        
+        .month-button:hover, .week-button:hover {
+            background: #e0e0e0;
+            transform: none;
+        }
+
+        .calendar table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 4px; /* セル間に隙間を作る */
+        }
+
+        .calendar th {
+            padding: 10px 0;
+            font-size: 12px;
+            color: var(--text-sub);
+            font-weight: normal;
+        }
+
+        .calendar td {
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        /* 時間列 */
+        .calendar td:first-child {
+            font-size: 11px;
+            color: var(--text-sub);
+            text-align: right;
+            padding-right: 10px;
+            border: none;
+        }
+
+        /* ◯（予約可） */
+        .calendar td.available {
+            color: var(--primary-color);
+            font-weight: bold;
+            background-color: var(--primary-light);
+        }
+
+        .calendar td.available:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        /* ✕（予約不可） */
+        .calendar td.unavailable {
+            color: #ccc;
+            background-color: transparent;
+            pointer-events: none;
+        }
+
+        /* 選択中 */
+        .calendar td.selected {
+            background-color: var(--text-main) !important;
+            color: #fff !important;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* =========================================
+           確認画面・送信エリア
+           ========================================= */
+        #displayInfo {
+            background-color: #F8F9FA;
+            border-radius: var(--radius-s);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .info-row p {
+            margin: 0;
+            flex: 1;
+            line-height: 1.8;
+        }
+        
+        .info-row strong {
+            color: var(--primary-dark);
+        }
+
+        .edit-button {
+            min-height: auto;
+            padding: 4px 10px;
+            font-size: 11px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-sub);
+            margin-left: 10px;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 30px; /* 丸みのあるピル型 */
+            box-shadow: 0 10px 20px rgba(191, 160, 103, 0.4);
+            letter-spacing: 0.1em;
+            margin-top: 20px;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(191, 160, 103, 0.5);
+        }
+
+        /* =========================================
+           ローディングスピナー
+           ========================================= */
+        .loading-spinner {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+
+        /* =========================================
+           レスポンシブ（SP最適化）
+           ========================================= */
+        @media (max-width: 768px) {
+            .hero-header {
+                height: 200px;
+            }
+
+            .container {
+                margin-top: -30px;
+                padding: 0 15px;
+            }
+
+            .form-card {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+                margin-bottom: 30px;
+            }
+
+            .visit-buttons,
+            .menu-sections,
+            .symptoms,
+            .irradiations {
+                grid-template-columns: 1fr 1fr; /* スマホは2列 */
+                gap: 10px;
+            }
+            
+            /* メニューが多い場合は2列、ボタン内の文字サイズ調整 */
+            button {
+                font-size: 13px;
+                padding: 10px 5px;
+            }
+
+            .calendar {
+                overflow-x: auto; /* 横スクロール対応（念の為） */
+            }
+
+            .calendar th, .calendar td {
+                font-size: 11px;
+                padding: 8px 2px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hero-header"></header>
+
+    <div class="container">
+        <div class="form-card">
+            <h1>Misomitsu33<br>Web予約</h1>
+            
+            <label class="label">お客様名 <span class="required-badge">必須</span></label>
+            <input type="text" id="name" placeholder="例）味噌 満子" oninput="saveInput('name')">
+
+            <label class="label">電話番号 <span class="required-badge">必須</span></label>
+            <input type="tel" id="phone" placeholder="例）090-1234-5678" oninput="saveInput('phone')">
+
+            <label class="label">ご来店回数 <span class="required-badge">必須</span></label>
+            <div class="visit-buttons">
+                <button type="button" id="firstVisit" onclick="selectVisit(this)">1回目</button>
+                <button type="button" id="repeatVisit" onclick="selectVisit(this)">2回目以降</button>
+            </div>
+
+            <label class="label" id="course">ご希望のメニュー</label>
+            <div class="info-text">※メニューを選択するとカレンダーが表示されます</div>
+            <div class="menu-sections">
+                <button type="button" onclick="showMenu('male')">酵素風呂</button>
+                <button type="button" onclick="showMenu('female')">マッサージ</button>
+                <button type="button" onclick="showMenu('fitness')">フィットネス</button>
+                <button type="button" onclick="showMenu('Popularity')">人気セット</button>
+            </div>
+            
+            <div id="selected-menus-display" style="display:none;"></div>
+
+            <div id="treatment-text" style="display: none;"></div>
+
+            <div id="male" class="menu-section">
+                <div class="highlight-background">
+                    <span class="highlight-text">おがくず酵素風呂</span>
+                </div>
+                <div class="symptoms">
+                    <button type="button" onclick="selectSymptom(this, 'treatment1')" data-category="酵素風呂" data-price="15000">酵素風呂温浴</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment2')" data-category="酵素風呂" data-price="15000">ペア温浴</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment3')" data-category="酵素風呂" data-price="15000">貸切温浴</button>
+                </div>
+                <div class="highlight-background">
+                    <span class="highlight-text">オプション</span>
+                </div>
+                <div class="irradiations">
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="30">WINBACK (30分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">WINBACK (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">チネイザン (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">オイルリンパ (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="75">オイル×チネイザン (75分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="30">貼るWINBACK (20分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="10">ヘッドスパ (10分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">ヨガ (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="50">TRX (50分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="90">WINBACK×TRX (60分)</button>
+                </div>
+            </div>
+
+            <div id="female" class="menu-section">
+                <div class="highlight-background">
+                    <span class="highlight-text">マッサージ</span>
+                </div>
+                <div class="symptoms">
+                    <button type="button" onclick="selectSymptom(this, 'treatment4')" data-category="マッサージ" data-price="15000">WINBACK (30分)</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment5')" data-category="マッサージ" data-price="15000">WINBACK (60分)</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment6')" data-category="マッサージ" data-price="15000">WINBACKフェイシャル</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment7')" data-category="マッサージ" data-price="15000">チネイザン (60分)</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment8')" data-category="マッサージ" data-price="15000">オイルリンパ (60分)</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment9')" data-category="マッサージ" data-price="15000">オイル×チネイザン (75分)</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment10')" data-category="マッサージ" data-price="15000">貼るWINBACK (20分)</button>
+                </div>
+                <div class="highlight-background">
+                    <span class="highlight-text">オプション</span>
+                </div>
+                <div class="irradiations">
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">酵素風呂 (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="10">ヘッドスパ (10分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">ヨガ (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="50">TRX (50分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="20">貼るWINBACK (20分)</button>
+                </div>
+            </div>
+
+            <div id="fitness" class="menu-section">
+                <div class="highlight-background">
+                    <span class="highlight-text">フィットネス</span>
+                </div>
+                <div class="symptoms">
+                    <button type="button" onclick="selectSymptom(this, 'treatment11')" data-category="フィットネス" data-price="15000" data-duration="70">ヨガ (60分)</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment12')" data-category="フィットネス" data-price="15000" data-duration="50">TRX (50分)</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment13')" data-category="フィットネス" data-price="15000" data-duration="90">WINBACK×TRX (60分)</button>
+                </div>
+                <div class="highlight-background">
+                    <span class="highlight-text">オプション</span>
+                </div>
+                <div class="irradiations">
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">酵素風呂 (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="30">WINBACK (30分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">WINBACK (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">チネイザン (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="60">オイルリンパ (60分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="75">オイル×チネイザン (75分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="30">貼るWINBACK (20分)</button>
+                    <button type="button" onclick="selectirradiations(this)" data-price="15000" data-duration="10">ヘッドスパ (10分)</button>
+                </div>
+            </div>
+
+            <div id="Popularity" class="menu-section">
+                <div class="highlight-background">
+                    <span class="highlight-text">人気メニューセット</span>
+                </div>
+                <div class="symptoms">
+                    <div class="info-text" style="width:100%;">※お一つのみご選択いただけます</div>
+                    <button type="button" onclick="selectSymptom(this, 'treatment14')" data-category="人気セット" data-price="15000">体質改善 LIGHT</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment15')" data-category="人気セット" data-price="15000">体質改善 BASIC</button>
+                    <button type="button" onclick="selectSymptom(this, 'treatment16')" data-category="人気セット" data-price="15000">体質改善 SPECIAL</button>
+                </div>
+            </div>
+
+            <label class="label">希望日時</label>
+            <div class="info-text">※当日・翌日のご予約はメッセージにて直接ご連絡ください</div>
+            <div class="calendar-container">
+                <div class="month-button-container">
+                    <button class="month-button" onclick="previousmonth()">＜ 前の月</button>
+                    <span class="current-month" id="currentMonth">月</span>
+                    <button class="month-button" onclick="nextmonth()">翌月 ＞</button>
+                </div>
+
+                <div class="week-button-container">
+                    <button class="week-button" onclick="previousWeek()">＜ 前の週</button>
+                    <button class="week-button" onclick="nextWeek()">翌週 ＞</button>
+                </div>
+                <div id="calendar1" class="calendar">
+                    <table>
+                        <thead>
+                            <tr id="calendar-header">
+                                <th>時間</th>
+                                <th></th><th></th><th></th><th></th><th></th><th></th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner"></div>
+                    <div class="loading-text">読み込み中...</div>
+                </div>
+            </div>
+
+            <label class="label">メッセージ <span style="font-size:12px; font-weight:normal; color:#888;">（任意）</span></label>
+            <textarea id="message" rows="4" placeholder="質問やご要望があればご記入ください"></textarea>
+
+            <label class="label">ご予約内容確認</label>
+            <div id="displayInfo">
+                <div style="padding: 20px; text-align: center; color: #999; font-size: 14px;">
+                    まだ入力されていません
+                </div>
+            </div>
+
+            <button class="submit-button" onclick="submitForm()">予約を確定する</button>
+        </div>
+    </div>
+
+    <script src="https://static.line-scdn.net/liff/edge/2.1/sdk.js"></script>
+    <script>
+        // ==========================================
+        //  JavaScript (ロジックは元のまま維持)
+        // ==========================================
+        
+        let visitCount = '';
+        let selectedMenu = '';
+        let selectedSymptom = [];  
+        let selectedFullDate = '';
+        let currentDate = new Date();
+        let availabilityCache = {};
+        let irradiationsCount = ''; 
+        let totalAmount = 0; 
+        let menuPrice = 0; 
+        let optionsPrice = 0; 
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // LIFF初期化
+            liff.init({
+                liffId: '2007123481-qvKRkdDO'
+            }).then(() => {
+                console.log('LIFF初期化成功');
+            }).catch((err) => {
+                console.log('LIFF初期化失敗', err);
+            });
+
+            fetchAvailability(currentDate);
+        });
+
+        let visitTimes = {
+            '1回目': 0,
+            '2回目以降': 0
+        };
+
+        let selectedVisitTime = 0; 
+
+        let irradiationsTimes = {
+          '【オプション】WINBACK施術（部位別30分）': 30,
+          '【オプション】WINBACK施術（全身60分）': 60,   
+          '【オプション】メディカルチネイザン（60分）': 60,
+          '【オプション】全身オイルリンパマッサージ（60分）': 60,
+          '【オプション】全身オイルリンパ×チネイザン（75分）': 75, 
+          '【オプション】貼るだけWINBACK施術（部位別20分）': 30,    
+          '【オプション】ヘッドマッサージ（10分）': 10,
+          '【オプション】ヨガ（60分）': 70,                            
+          '【オプション】TRXサスペンショントレーニング（50分）': 50,
+          '【オプション】WINBACK×TRXセットコース（60分）': 90,
+          '【オプション】おがくず酵素風呂（60分）': 60
+        };
+
+        let selectedirradiationsTime = 0; 
+
+        let menuTimes = {
+          '体質回線LIGHTコース': 85,
+          '体質改善BASICコース': 130,
+          '体質改善SPECIALコース': 190,
+          'WINBACKフェイシャル': 40,
+          'おがくず酵素風呂温浴': 60,
+          'おがくず酵素風呂ペア温浴': 90,
+          '貸し切りおがくず酵素風呂温浴': 90,
+          'メディカルチネイザン': 70,                        
+          'オイルリンパマッサージ': 70,
+          'WINBACK施術（部位別30分）': 30,
+          'WINBACK施術（全身60分）': 90,
+          'メディカルチネイザン（60分）': 70,                 
+          '全身オイルリンパマッサージ（60分）': 70,          
+          '全身オイルリンパ×チネイザン（75分）': 90,
+          '貼るだけWINBACK施術（部位別20分）': 30,
+          'WINBACK施術': 30,
+          'ヨガ': 70,                                        
+          'TRXサスペンショントレーニング': 50,
+          'WINBACK×TRXセットコース（60分）': 90,
+          'おがくず酵素風呂温浴＋メディカルチネイザン': 120,
+          'おがくず酵素風呂温浴＋オイルリンパマッサージ': 120,
+          'おがくず酵素風呂温浴＋WINBACK施術': 120,
+          'おがくず酵素風呂温浴＋ヨガ': 120,
+          'おがくず酵素風呂温浴＋TRXサスペンショントレーニング': 120
+        };
+
+        let selectedMenuTime = 0;
+
+        function saveInput(id) {
+            const value = document.getElementById(id).value;
+            localStorage.setItem(id, value);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedName = localStorage.getItem('name');
+            const savedPhone = localStorage.getItem('phone');
+
+            if (savedName) document.getElementById('name').value = savedName;
+            if (savedPhone) document.getElementById('phone').value = savedPhone;
+        });
+
+        function updateDisplayInfo() {
+            const name = document.getElementById('name').value;
+            const visitCountText = visitCount ? `・<strong>ご来店回数</strong>：${visitCount}` : '・来店回数が未選択です';
+            const selectedMenuText = selectedMenu ? `・<strong>コース</strong>：${selectedMenu}` : '・コースが未選択です';
+
+            const selectedSymptomText = selectedSymptom.length > 0
+                ? `<strong>【メニュー】</strong><br>・${
+                    selectedSymptom.map(item => item.name).join('<br>・')
+                  }`
+                : '・メニューが未選択です';
+
+            const irradiationsText = irradiationsCount
+                ? `<strong>【オプション】</strong><br>・${irradiationsCount.split(', ').join('<br>・')}`
+                : '・オプション無し';
+
+            let totalMinutes = selectedMenuTime + selectedirradiationsTime + selectedVisitTime;
+            let hours = Math.floor(totalMinutes / 60);
+            let minutes = totalMinutes % 60;
+            let totalTimeText = `・<strong>所要時間</strong>：${hours > 0 ? hours + '時間' : ''}${minutes}分`;
+
+            const totalAmountText = `・<strong>合計金額</strong>：¥${menuPrice + optionsPrice}`;
+            const selectedDateText = selectedFullDate ? `・<strong>希望日時</strong>：${selectedFullDate}` : '・日時が未選択です';
+
+            document.getElementById('displayInfo').innerHTML = `
+                <div class="info-row">
+                    <p>・<strong>お名前</strong>：${name || '<span style="color:#ccc;">入力してください</span>'}</p>
+                    <button class="edit-button" onclick="scrollToElement('name')">修正</button>
+                </div>
+                <div class="info-row">
+                    <p>${visitCountText}</p>
+                    <button class="edit-button" onclick="scrollToElement('firstVisit')">修正</button>
+                </div>
+                <div class="info-row">
+                    <p>${selectedMenuText}</p>
+                    <button class="edit-button" onclick="scrollToElement('course')">修正</button>
+                </div>
+                <div class="info-row">
+                    <p>${selectedSymptomText}</p>
+                    <button class="edit-button" onclick="scrollToElement('male'); scrollToElement('female'); scrollToElement('fitness'); scrollToElement('Popularity');">修正</button>
+                </div>
+                <div class="info-row">
+                    <p>${irradiationsText}</p>
+                    <button class="edit-button" onclick="scrollToElement('male')">修正</button>
+                </div>
+                <div class="info-row">
+                    <p>${totalTimeText}</p>
+                </div>
+                <div class="info-row" style="background:var(--primary-light); padding:10px; border-radius:6px; margin-top:10px;">
+                    <p>${selectedDateText}</p>
+                    <button class="edit-button" style="background:#fff;" onclick="scrollToElement('calendar1')">修正</button>
+                </div>
+            `;
+        }
+
+        function scrollToElement(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        document.getElementById('name').addEventListener('input', updateDisplayInfo);
+        document.querySelectorAll('.visit-buttons button').forEach(button => {
+            button.addEventListener('click', updateDisplayInfo);
+        });
+        document.querySelectorAll('.menu-sections button').forEach(button => {
+            button.addEventListener('click', updateDisplayInfo);
+        });
+        document.querySelectorAll('.symptoms button').forEach(button => {
+            button.addEventListener('click', updateDisplayInfo);
+        });
+        document.querySelectorAll('.irradiations button').forEach(button => {
+            button.addEventListener('click', updateDisplayInfo);
+        });
+
+        document.querySelectorAll('.symptoms button').forEach(button => {
+            button.addEventListener('click', () => {
+                const calendarContainer = document.querySelector('.calendar-container');
+
+                if (document.querySelectorAll('.symptoms button.active').length > 0) {
+                    calendarContainer.style.display = 'block';
+                } else {
+                    calendarContainer.style.display = 'none';
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('.calendar-container').style.display = 'none';
+        });
+
+        document.querySelectorAll('.calendar td').forEach(cell => {
+            cell.addEventListener('click', () => {
+                selectDate(cell);
+                updateDisplayInfo(); 
+            });
+        });
+
+function selectSymptom(button, treatmentId) {
+            // 選択された日時をリセット
+            selectedFullDate = '';
+
+            const treatmentText = document.getElementById('treatment-text');
+            const selectedMenusDisplay = document.getElementById("selected-menus-display");
+
+            // トグル処理
+            if (button.classList.contains('active')) {
+                button.classList.remove('active'); // 解除
+            } else {
+                const activeCount = document.querySelectorAll('.symptoms button.active').length;
+                if (activeCount >= 9) return;
+                button.classList.add('active'); // 選択
+            }
+
+            // 最新状態の取得
+            const updatedSelectedButtons = document.querySelectorAll('.symptoms button.active');
+
+            // リセット
+            selectedMenuTime = 0;
+            selectedSymptom = [];
+            menuPrice = 0;
+
+            // アニメーションクラスを一旦外す
+            treatmentText.classList.remove('show');
+
+            // 0件ならすべて隠す
+            if (updatedSelectedButtons.length === 0) {
+                setTimeout(() => { treatmentText.style.display = 'none'; }, 300); // アニメーション後に消す
+                treatmentText.innerHTML = '';
+                
+                selectedMenusDisplay.style.display = 'none';
+                selectedMenusDisplay.innerHTML = '';
+                return;
+            }
+
+            // 選択済みから再計算
+            updatedSelectedButtons.forEach((btn) => {
+                const selectedMenuName = btn.textContent;
+                const category = btn.getAttribute('data-category') || 'メニュー';
+                selectedSymptom.push({
+                    category,
+                    name: selectedMenuName
+                });
+                selectedMenuTime += menuTimes[selectedMenuName] || 0;
+                menuPrice += parseInt(btn.getAttribute('data-price'), 10) || 0;
+            });
+
+            // カレンダー更新
+            if (typeof fetchAvailability === 'function') {
+                fetchAvailability(currentDate);
+            }
+
+            // === ここが修正ポイント（表示位置とアニメーション） ===
+            
+            // 選択解除された場合は、詳細テキストを隠す
+            if (!button.classList.contains('active')) {
+                // 他に選択されているボタンがあれば、その説明を表示し直すロジックも本来必要ですが、
+                // 今回の仕様では「最後にクリックしたものの詳細」または「非表示」とします。
+                treatmentText.classList.remove('show');
+                setTimeout(() => { treatmentText.style.display = 'none'; }, 300);
+            } else {
+                // 表示内容を treatmentId で定義
+                let html = '';
+                // (内容は元のまま)
+                if (treatmentId === 'treatment1') {
+                    html = `<div style="text-align: left;"><strong>所要時間：90分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：6,500円<br>初診料：＋2,200円</strong></div>`;
+                } else if (treatmentId === 'treatment2') {
+                    html = `<div style="text-align: left;"><strong>所要時間：60分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：4,500円<br>初診料：＋2,200円</strong></div>`;
+                } else if (treatmentId === 'treatment3') {
+                    html = `<div style="text-align: left;"><strong>所要時間：120分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：8,700円<br>初診料：＋2,200円</strong></div>`;
+                } else if (treatmentId === 'treatment4') {
+                    html = `<div style="text-align: left;"><strong>所要時間：30分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：1,700円<br>初診料：＋2,200円</strong></div>`;
+                } else if (treatmentId === 'treatment5') {
+                    html = `<div style="text-align: left;"><strong>所要時間：60分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：6,500円</strong></div>`;
+                } else if (treatmentId === 'treatment6') {
+                    html = `<div style="text-align: left;">
+            <strong>所要時間：30分</strong><br>
+            高周波温熱で肌細胞を再起動！<br>肌のハリとリフト感が同時に高まります。<br>手から電気を流し施術ができるので、<br>ハンドならではの心地よさもしっかりと体感<br><br>-★こんな方におすすめ★-<br>・たるみシワが気になる<br>・小顔になりたい<br>・肌のトーンをあげたい
+        </div>
+        <div style="text-align: right;">
+            <strong>料金：9900円</strong>
+        </div>`;
+                } else if (treatmentId === 'treatment7') {
+                    html = `<div style="text-align: left;"><strong>所要時間：90分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：8,700円</strong></div>`;
+                } else if (treatmentId === 'treatment8') {
+                    html = `<div style="text-align: left;"><strong>所要時間：15分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：1,700円</strong></div>`;
+                } else if (treatmentId === 'treatment9') {
+                    html = `<div style="text-align: left;"><strong>所要時間：15分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：1,700円</strong></div>`;
+                } else if (treatmentId === 'treatment10') {
+                    html = `<div style="text-align: left;"><strong>所要時間：60分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：6,500円</strong></div>`;
+                } else if (treatmentId === 'treatment11') {
+                    html = `<div style="text-align: left;"><strong>所要時間：30分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：4,500円</strong></div>`;
+                } else if (treatmentId === 'treatment12') {
+                    html = `<div style="text-align: left;"><strong>所要時間：90分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：8,700円</strong></div>`;
+                } else if (treatmentId === 'treatment13') {
+                    html = `<div style="text-align: left;"><strong>所要時間：15分</strong><br>※症状によりお時間が前後する場合がございます</div><div style="text-align: right;"><strong>料金：1,700円</strong></div>`;
+                } else if (treatmentId === 'treatment14') {
+                    html = `<div style="text-align: left;">
+            <strong>所要時間：75分</strong><br>
+多忙な方におすすめのコースです。 <br>短時間でサクッと臓活・温活☆ <br>EMSで寝てるだけで筋トレも出来ちゃいます<br><br>-コース内容- <br>・貼るだけWINBACK <br>・酵素風呂
+        </div>
+        <div style="text-align: right;">
+            <strong>料金：8300円<br>
+            ×専用シート購入が必要<br>（3500円/約10回使用可能）</strong>
+        </div>`;
+                } else if (treatmentId === 'treatment15') {
+                    html = `<div style="text-align: left;">
+            <strong>所要時間：120分</strong><br>
+            温める×流す<br>相性抜群なセットメニューです。<br>同日に行うことで<br>血流&リンパの流れが活性化！<br>全身が巡りスムーズに毒素排出<br><br>-コース内容-<br>・全身オイルリンパ<br>・チネイザン<br>・酵素風呂
+        </div>
+        <div style="text-align: right;">
+            <strong>料金：14800円</strong>
+        </div>`;
+                } else if (treatmentId === 'treatment16') {
+                    html = `<div style="text-align: left;">
+            <strong>所要時間：180分</strong><br>
+            みそみつでしか体験できない！？<br>本気で体質改善されたい方向けのメニューです。<br>温活×巡活×臓活<br>スペシャルなデトックスを体感<br><br>-コース内容-<br>・部位別WINBACK<br>・全身オイルリンパ<br>・チネイザン <br>・酵素風呂
+        </div>
+        <div style="text-align: right;">
+            <strong>料金：24800円</strong>
+        </div>`;
+                }
+
+                if (html) {
+                    treatmentText.innerHTML = html;
+                    
+                    // 【修正】ボタンの親要素（.symptoms）の後ろに挿入する
+                    const symptomsContainer = button.closest('.symptoms');
+                    if(symptomsContainer && symptomsContainer.parentNode) {
+                        symptomsContainer.parentNode.insertBefore(treatmentText, symptomsContainer.nextSibling);
+                    }
+                    
+                    treatmentText.style.display = 'block';
+                    // 少し遅らせてクラスを追加することでアニメーションさせる
+                    setTimeout(() => {
+                        treatmentText.classList.add('show');
+                    }, 10);
+                } else {
+                    treatmentText.classList.remove('show');
+                    setTimeout(() => { treatmentText.style.display = 'none'; }, 300);
+                    treatmentText.innerHTML = '';
+                }
+            }
+
+            // 選択リストの描画
+            if (selectedSymptom.length > 0) {
+                selectedMenusDisplay.innerHTML = `
+            <div class="menu-items-wrapper">
+                ${selectedSymptom.map(item => `
+                    <div class="menu-item">
+                        <span>《${item.category}》<br>${item.name}</span>
+                        </div>
+                `).join('')}
+            </div>
+        `;
+                selectedMenusDisplay.style.display = 'block';
+            } else {
+                selectedMenusDisplay.innerHTML = '';
+                selectedMenusDisplay.style.display = 'none';
+            }
+
+            updateDisplayInfo();
+        }
+
+        function selectirradiations(button) {
+            selectedFullDate = '';
+
+            button.classList.toggle('active');
+
+            const selectedButtons = document.querySelectorAll('.irradiations button.active');
+            const selectedIrradiations = Array.from(selectedButtons).map(btn => btn.innerText);
+            irradiationsCount = selectedIrradiations.join(', ');
+
+            optionsPrice = 0; 
+            let totalirradiationsTime = 0; 
+            selectedButtons.forEach(btn => {
+                const price = parseInt(btn.getAttribute('data-price'), 10);
+                optionsPrice += price;
+
+                const irradiationName = btn.innerText;
+                const irradiationTime = irradiationsTimes[irradiationName] || 0;
+                totalirradiationsTime += irradiationTime;
+            });
+
+            selectedirradiationsTime = totalirradiationsTime;
+
+            console.log('選択されたオプションの合計時間:', selectedirradiationsTime);
+
+            fetchAvailability(currentDate);
+
+            updateDisplayInfo();
+        }
+
+        function selectVisit(element) {
+            selectedFullDate = '';
+
+            document.getElementById('firstVisit').classList.remove('active');
+            document.getElementById('repeatVisit').classList.remove('active');
+            element.classList.add('active');
+            visitCount = element.innerText;
+
+            selectedVisitTime = visitTimes[visitCount];
+
+            console.log('選択された訪問回数の時間:', selectedVisitTime);
+
+            fetchAvailability(currentDate);
+        }
+
+function showMenu(menu) {
+            // 1. 施術詳細テキスト（treatment-text）をリセットして非表示
+            const treatmentText = document.getElementById("treatment-text");
+            if (treatmentText) {
+                treatmentText.innerHTML = "";
+                treatmentText.style.display = "none";
+                treatmentText.classList.remove('show'); // アニメーション用クラスも削除
+            }
+
+            // 2. 【追加】選択済みメニュー表示（selected-menus-display）をリセットして非表示
+            const selectedMenusDisplay = document.getElementById("selected-menus-display");
+            if (selectedMenusDisplay) {
+                selectedMenusDisplay.innerHTML = "";
+                selectedMenusDisplay.style.display = "none";
+            }
+
+            // 3. メニューボタンの選択状態（activeクラス）の切り替え
+            let selectedButton = document.querySelector(`.menu-sections button[onclick="showMenu('${menu}')"]`);
+            if (selectedButton) {
+                selectedMenu = selectedButton.innerText;
+            }
+
+            // すべてのメニューボタンの選択状態をリセット
+            document.querySelectorAll('.menu-sections button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // すべてのメニューセクション（#male, #femaleなど）を非表示
+            document.querySelectorAll('.menu-section').forEach(section => {
+                section.classList.remove('active');
+                // セクション内の個別の選択ボタンもリセット
+                section.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+            });
+
+            // 押されたボタンをactiveにする
+            if (selectedButton) {
+                selectedButton.classList.add('active');
+            }
+
+            // 対応するセクションを表示
+            document.getElementById(menu).classList.add('active');
+
+
+            // 4. 内部変数のリセット
+            selectedSymptom = [];       // メニュー配列リセット
+            irradiationsCount = '';     // オプション文字列リセット
+            menuPrice = 0;              // メニュー価格リセット
+            optionsPrice = 0;           // オプション価格リセット
+            totalAmount = 0;            // 合計金額リセット
+            selectedMenuTime = 0;       // 時間リセット
+            
+            // 5. 下部の「ご予約内容確認」エリアを更新
+            updateDisplayInfo();
+        }
+
+        function selectDate(cell) {
+            if (cell.classList.contains('unavailable')) {
+                return; 
+            }
+
+            const cells = document.querySelectorAll('.calendar td');
+            cells.forEach(td => td.classList.remove('selected'));
+
+            cell.classList.add('selected');
+
+            const selectedDay = cell.getAttribute('data-date'); 
+            const selectedTime = cell.parentElement.firstChild.textContent; 
+            const date = new Date(selectedDay);
+
+            selectedFullDate = `${date.getFullYear()}年${('0' + (date.getMonth() + 1)).slice(-2)}月${('0' + date.getDate()).slice(-2)}日 ${selectedTime}`;
+
+            updateDisplayInfo();
+        }
+
+        function submitForm() {
+            const formData = {
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                visitCount: visitCount,
+                selectedMenu: selectedMenu,
+                selectedSymptom: selectedSymptom && selectedSymptom.length > 0 ? selectedSymptom : null, 
+                irradiationsCount: irradiationsCount,
+                dates: selectedFullDate ? [selectedFullDate] : null, 
+                message: document.getElementById('message').value.trim()
+            };
+
+            if (!formData.name) {
+                alert('お名前を入力してください。');
+                return;
+            }
+
+            if (!formData.phone) {
+                alert('電話番号を入力してください。');
+                return;
+            }
+
+            if (!formData.selectedSymptom) {
+                alert('メニューを選択してください。');
+                return;
+            }
+
+            if (!formData.dates) {
+                alert('希望日時を選択してください。');
+                return;
+            }
+
+            const selectedSymptomText = formData.selectedSymptom
+                ? formData.selectedSymptom.map(item => `${item.name}`).join(',')
+                : 'メニュー未選択';
+
+            const irradiationsText = formData.irradiationsCount || '';
+
+            liff.sendMessages([{
+                type: 'text',
+                text: `【予約フォーム】\nお名前：${formData.name}\n電話番号：${formData.phone}\nご来店回数：${formData.visitCount}\nコース：${formData.selectedMenu}\nメニュー：${selectedSymptomText},${irradiationsText}\n希望日時：\n ${formData.dates[0]}\nメッセージ：${formData.message}`
+            }]).then(() => {
+                alert('当日キャンセルは無いようにお願いいたします。');
+                liff.closeWindow();
+            }).catch((err) => {
+                console.error('メッセージの送信に失敗しました', err);
+            });
+        }
+
+        async function fetchAvailability(date) {
+            const startTime = new Date(date);
+            const endTime = new Date(date);
+            endTime.setDate(endTime.getDate() + 7);
+
+            const cacheKey = startTime.toISOString() + endTime.toISOString();
+
+            if (availabilityCache[cacheKey]) {
+                console.log('Using cached data');
+                updateCalendar(availabilityCache[cacheKey].availability, availabilityCache[cacheKey].businessDays);
+                return;
+            }
+
+            const url = 'https://script.google.com/macros/s/AKfycbyK58xY0_utTh2UDbF_4kp3IvZ-iJ9scDMtc4_OgII1o1L3rECEGk4n2uG9m2nCoos1eA/exec' +
+                `?startTime=${startTime.toISOString()}&endTime=${endTime.toISOString()}`;
+
+            try {
+                showLoadingSpinner(); 
+                const response = await fetch(url);
+                const data = await response.json();
+                console.log(data);
+
+                const businessDays = data.filter(event => event.summary === "営業日").map(event => {
+                    return {
+                        start: new Date(event.startTime),
+                        end: new Date(event.endTime)
+                    };
+                });
+
+                availabilityCache[cacheKey] = { availability: data, businessDays: businessDays };
+
+                updateCalendar(data, businessDays);
+            } catch (error) {
+                console.error('Error fetching availability:', error);
+            } finally {
+                hideLoadingSpinner(); 
+            }
+        }
+
+        function updateCalendar(availability, businessDays) {
+            const calendar = document.getElementById('calendar1');
+            const table = calendar.querySelector('table tbody');
+
+            const times = [
+                '10:00', '10:30', '11:00', '11:30',
+                '12:00', '12:30', '13:00', '13:30',
+                '14:00', '14:30', '15:00', '15:30',
+                '16:00', '16:30', '17:00', '17:30',
+                '18:00'
+            ];
+
+            if (table.rows.length === 0) {
+                for (const time of times) {
+                    const row = document.createElement('tr');
+                    const timeCell = document.createElement('td');
+                    timeCell.textContent = time;
+                    row.appendChild(timeCell);
+
+                    for (let i = 0; i < 7; i++) {
+                        const cell = document.createElement('td');
+                        cell.addEventListener('click', () => selectDate(cell));
+                        row.appendChild(cell);
+                    }
+
+                    table.appendChild(row);
+                }
+            }
+
+            updateCalendarHeader(currentDate);
+
+            for (let row of table.rows) {
+                for (let i = 1; i < row.cells.length; i++) {
+                    row.cells[i].textContent = '';
+                    row.cells[i].removeAttribute('data-date');
+                    row.cells[i].classList.remove('available', 'unavailable', 'selected');
+                }
+            }
+
+            const now = new Date();
+
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(currentDate);
+                day.setDate(day.getDate() + i);
+
+                let businessEventTimes = []; 
+
+                availability.forEach(slot => {
+                    const eventStart = new Date(slot.startTime);
+                    const eventEnd = new Date(slot.endTime);
+                    if (eventStart.toDateString() === day.toDateString() && slot.title === "営業日") {
+                        businessEventTimes.push({ start: eventStart, end: eventEnd });
+                    }
+                });
+
+                for (let j = 0; j < times.length; j++) {
+                    const cell = table.rows[j].cells[i + 1];
+
+                    if (cell.textContent === '✕') {
+                        continue;
+                    }
+
+                    const slotStart = new Date(day);
+                    slotStart.setHours(parseInt(times[j].split(':')[0]), parseInt(times[j].split(':')[1]), 0, 0);
+
+                    const slotEnd = new Date(slotStart);
+                    let menuDuration = selectedMenuTime || 10;
+                    let visitDuration = selectedVisitTime || 0;
+                    let irradiationsDuration = selectedirradiationsTime || 0;
+
+                    slotEnd.setMinutes(slotStart.getMinutes() + menuDuration + visitDuration + irradiationsDuration);
+
+                    if (slotEnd.getDate() !== slotStart.getDate()) {
+                        cell.textContent = '✕';
+                        cell.classList.add('unavailable');
+                        continue;
+                    }
+
+                    const nowPlus24Hours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+                    if (slotStart < nowPlus24Hours) {
+                        cell.textContent = '✕';
+                        cell.classList.add('unavailable');
+                        continue;
+                    }
+
+                    const isBusinessDay = businessDays.some(businessDay => {
+                        const businessDayStart = new Date(businessDay.start);
+                        const businessDayEnd = new Date(businessDay.end);
+                        return slotStart >= businessDayStart && slotEnd <= businessDayEnd;
+                    });
+
+                    const isBusinessEventTime = businessEventTimes.some(event => {
+                        return slotStart < event.end && event.start < slotEnd;
+                    });
+
+                    const count = availability.reduce((acc, slot) => {
+                        const eventStart = new Date(slot.startTime);
+                        const eventEnd = new Date(slot.endTime);
+
+                        if (eventStart < slotEnd && slotStart < eventEnd && slot.title !== "営業日") {
+                            return acc + 1;
+                        }
+                        return acc;
+                    }, 0);
+
+                    if (isBusinessEventTime && count > 0) {
+                        cell.textContent = '✕';
+                        cell.classList.add('unavailable');
+                    }
+                    else if (isBusinessEventTime) {
+                        cell.textContent = '◯';
+                        cell.classList.add('available');
+                    }
+                    else if (businessEventTimes.length > 0) {
+                        cell.textContent = '✕';
+                        cell.classList.add('unavailable');
+                    }
+                    else if (isBusinessDay && count === 0) {
+                        cell.textContent = '◯';
+                        cell.classList.add('available');
+                    }
+                    else if (
+                        (slotStart.getDay() === 5 && 
+                            slotStart.getHours() === 10 && slotStart.getMinutes() < 30) 
+                        ||
+                        (slotStart.getHours() === 16 && slotStart.getMinutes() >= 30) 
+                        ||
+                        (slotStart.getHours() >= 17 && slotStart.getHours() < 19) 
+                    ) {
+                        cell.textContent = '✕';
+                        cell.classList.add('unavailable', 'black-x');
+                    }
+                    else if (slotStart.getDay() === 2 && !isBusinessDay && businessEventTimes.length === 0) {
+                        cell.textContent = '✕';
+                        cell.classList.add('unavailable');
+                    }
+                    else if (count <= 0) {
+                        cell.textContent = '◯';
+                        cell.classList.add('available');
+                    } else {
+                        cell.textContent = '✕';
+                        cell.classList.add('unavailable');
+                    }
+
+                    cell.setAttribute('data-date', slotStart.toISOString());
+                }
+            }
+        }
+
+        function updateCalendarHeader(date) {
+            const headerRow = document.getElementById('calendar-header');
+            const headers = headerRow.querySelectorAll('th:not(:first-child)');
+
+            const holidays = [
+                '2025-02-11', '2025-02-23', '2025-02-24', '2025-03-20', '2025-04-29', 
+                '2025-05-03', '2025-05-04', '2025-05-05', '2025-05-06', '2025-07-21', 
+                '2025-08-11', '2025-09-15', '2025-09-23', '2025-10-13', '2025-11-03', 
+                '2025-11-23', '2025-11-24', '2026-01-01', '2026-01-12', '2026-02-11' 
+            ];
+
+            const startDate = new Date(date);
+            headers.forEach((th, index) => {
+                const day = new Date(startDate);
+                day.setDate(day.getDate() + index);
+
+                const dayOfWeek = ['日', '月', '火', '水', '木', '金', '土'];
+                const formattedDate = `${day.getFullYear()}-${(day.getMonth() + 1).toString().padStart(2, '0')}-${day.getDate().toString().padStart(2, '0')}`;
+                const dayString = `${day.getDate()}(${dayOfWeek[day.getDay()]})`;
+
+                th.innerHTML = dayString.replace('(', '<br>(');
+
+                if (holidays.includes(formattedDate)) {
+                    th.style.color = '#d9534f';
+                } else if (day.getDay() === 0) { 
+                    th.style.color = '#d9534f';
+                } else if (day.getDay() === 6) { 
+                    th.style.color = '#5b9bd5';
+                } else {
+                    th.style.color = ''; 
+                }
+            });
+
+            const currentMonthElement = document.getElementById('currentMonth');
+            currentMonthElement.textContent = `${startDate.getFullYear()}年 ${startDate.getMonth() + 1}月`;
+        }
+
+        function nextmonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1); 
+            currentDate.setDate(1); 
+            fetchAvailability(currentDate);
+        }
+
+        function previousmonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1); 
+            currentDate.setDate(1); 
+            fetchAvailability(currentDate);
+        }
+
+        function nextWeek() {
+            currentDate.setDate(currentDate.getDate() + 7);
+            fetchAvailability(currentDate);
+        }
+
+        function previousWeek() {
+            currentDate.setDate(currentDate.getDate() - 7);
+            fetchAvailability(currentDate);
+        }
+
+        function showLoadingSpinner() {
+            document.getElementById('loadingSpinner').style.display = 'block';
+        }
+
+        function hideLoadingSpinner() {
+            document.getElementById('loadingSpinner').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>
